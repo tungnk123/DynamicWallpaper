@@ -1,0 +1,62 @@
+<resources>
+    <string name="app_name">Dynamic wallpaper</string>
+    <string name="wallpaper_description">Tilt to change your wallpaper, or let it follow the time of day.</string>
+
+    <string name="tab_wallpaper">Wallpaper</string>
+    <string name="tab_parallax">Parallax</string>
+    <string name="tab_zoom">Zoom</string>
+
+    <string name="set_as_wallpaper">Set as wallpaper</string>
+
+    <string name="section_behaviour">Behaviour</string>
+    <string name="section_images">Images</string>
+    <string name="section_swipe">Swipe</string>
+    <string name="section_tilt">Tilt</string>
+    <string name="section_zoom">Zoom</string>
+    <string name="section_size">Size</string>
+    <string name="section_battery">Battery</string>
+
+    <string name="tilt_title">Tilt to change</string>
+    <string name="tilt_subtitle">Tilt right for the next image, left for the previous one</string>
+    <string name="time_title">Change by time of day</string>
+    <string name="time_subtitle">Switch images to match morning, noon, afternoon and evening</string>
+
+    <string name="swipe_title">Swipe effect</string>
+    <string name="swipe_subtitle">Let the image drift as you swipe between home screens</string>
+    <string name="tilt_effect_title">Tilt effect</string>
+    <string name="tilt_effect_subtitle">Let the image drift as you tilt your phone</string>
+    <string name="intensity_label">Intensity</string>
+    <string name="swipe_intensity_desc">Higher moves the image further as you swipe</string>
+    <string name="tilt_intensity_desc">Higher moves the image further as you tilt</string>
+    <string name="refresh_rate_title">Refresh rate</string>
+    <string name="refresh_rate_desc">Higher is smoother but uses more battery</string>
+    <string name="damping_title">Damping</string>
+    <string name="tilt_damping_desc">Higher is smoother but follows your tilt more slowly</string>
+    <string name="threshold_title">Movement threshold</string>
+    <string name="threshold_desc">Higher needs a firmer tilt to change the image</string>
+    <string name="power_save_title">Pause in battery saver</string>
+    <string name="power_save_subtitle">Turn the effect off while battery saver is on</string>
+
+    <string name="zoom_launcher_title">Launcher zoom</string>
+    <string name="zoom_launcher_subtitle">Scale the image when you open recents or the app drawer</string>
+    <string name="zoom_unlock_title">Unlock zoom</string>
+    <string name="zoom_unlock_subtitle">Ease the image in when you unlock your phone</string>
+    <string name="zoom_intensity_desc">Higher zooms the image in more</string>
+    <string name="zoom_damping_desc">Higher makes the launcher zoom smoother</string>
+    <string name="zoom_duration_title">Unlock duration</string>
+    <string name="zoom_duration_desc">Higher makes the unlock zoom take longer to settle</string>
+    <string name="image_size_title">Image size</string>
+    <string name="image_size_desc">Higher crops in tighter, lower shows more of the image</string>
+
+    <string name="bucket_morning">Morning</string>
+    <string name="bucket_noon">Noon</string>
+    <string name="bucket_afternoon">Afternoon</string>
+    <string name="bucket_evening">Evening</string>
+
+    <string name="add_images">Add images</string>
+    <string name="empty_bucket">No images yet</string>
+
+    <string name="cd_add_images">Add images to this time of day</string>
+    <string name="cd_remove_image">Remove image</string>
+    <string name="cd_wallpaper_thumbnail">Wallpaper image</string>
+</resources>
