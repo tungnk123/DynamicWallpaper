@@ -46,6 +46,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTiltEnabled(v: Boolean) = launch { repository.setTiltEnabled(v) }
     fun setTimeBasedEnabled(v: Boolean) = launch { repository.setTimeBasedEnabled(v) }
+    fun setTiltBrowseAll(v: Boolean) = launch { repository.setTiltBrowseAll(v) }
     fun setSwipeEnabled(v: Boolean) = launch { repository.setSwipeEnabled(v) }
     fun setSwipeIntensity(v: Int) = launch { repository.setSwipeIntensity(v) }
     fun setTiltParallaxEnabled(v: Boolean) = launch { repository.setTiltParallaxEnabled(v) }

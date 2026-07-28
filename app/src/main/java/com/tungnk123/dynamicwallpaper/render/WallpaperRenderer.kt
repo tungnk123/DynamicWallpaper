@@ -47,8 +47,8 @@ object WallpaperRenderer {
     /** Always overscan a little so there is room to pan even at zoom 0. */
     const val PAN_HEADROOM = 0.12f
 
-    /** Lateral g-force (m/s², ~24° tilt) that produces a full-range tilt shift. */
-    const val TILT_FULL_DEFLECTION = 4f
+    /** Tilt deviation from rest (m/s²) that produces a full-range pan; smaller = more sensitive. */
+    const val TILT_FULL_DEFLECTION = 3f
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 

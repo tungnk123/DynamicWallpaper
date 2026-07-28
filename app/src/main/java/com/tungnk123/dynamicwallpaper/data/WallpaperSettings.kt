@@ -9,6 +9,8 @@ package com.tungnk123.dynamicwallpaper.data
 data class WallpaperSettings(
     val tiltToChangeEnabled: Boolean = true,
     val timeBasedEnabled: Boolean = true,
+    /** When time-based is on: false = tilt cycles the current bucket, true = tilt cycles all images. */
+    val tiltBrowseAll: Boolean = false,
     // Parallax — swipe
     val swipeEnabled: Boolean = true,
     val swipeIntensity: Int = 2,        // 1..5

@@ -30,8 +30,13 @@ class TiltDetector(
     private var sensorDelayUs = SensorManager.SENSOR_DELAY_GAME
     private var registered = false
 
-    private var filteredX = 0f
-    private var filteredY = 0f
+    // Fast filter follows the current tilt; the slow baseline tracks the resting hold so we
+    // pan by the DEVIATION from neutral (removes gravity, so all four directions respond — the
+    // image also drifts back to centre when held still, like iOS).
+    private var fastX = 0f
+    private var fastY = 0f
+    private var baseX = 0f
+    private var baseY = 0f
     private var hasSample = false
 
     /**
@@ -58,6 +63,7 @@ class TiltDetector(
 
     fun stop() {
         registered = false
+        hasSample = false // re-seed the baseline to the new hold on next start (no jump)
         sensorManager.unregisterListener(this)
     }
 
@@ -73,15 +79,17 @@ class TiltDetector(
         val rawY = event.values[1]
 
         if (hasSample) {
-            filteredX += lowPassAlpha * (rawX - filteredX)
-            filteredY += lowPassAlpha * (rawY - filteredY)
+            fastX += lowPassAlpha * (rawX - fastX)
+            fastY += lowPassAlpha * (rawY - fastY)
+            baseX += BASELINE_ALPHA * (rawX - baseX)
+            baseY += BASELINE_ALPHA * (rawY - baseY)
         } else {
-            filteredX = rawX
-            filteredY = rawY
+            fastX = rawX; baseX = rawX
+            fastY = rawY; baseY = rawY
             hasSample = true
         }
-        // doodle convention: invert Y so tilting the top away pans downward.
-        onParallax(filteredX, -filteredY)
+        // Deviation from the resting hold, on both axes; invert Y so tilting the top away pans down.
+        onParallax(fastX - baseX, -(fastY - baseY))
 
         val direction = gesture.update(rawX)
         if (direction != TiltDirection.NONE) {
@@ -90,4 +98,9 @@ class TiltDetector(
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    companion object {
+        /** Very slow filter that estimates the neutral hold, so parallax re-centres over ~seconds. */
+        private const val BASELINE_ALPHA = 0.01f
+    }
 }

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Wallpaper
@@ -154,6 +155,14 @@ private fun WallpaperTab(
                     subtitle = stringResource(R.string.time_subtitle),
                     checked = state.settings.timeBasedEnabled,
                     onCheckedChange = viewModel::setTimeBasedEnabled,
+                )
+                RowDivider()
+                SettingSwitchRow(
+                    icon = Icons.Filled.PhotoLibrary,
+                    title = stringResource(R.string.browse_all_title),
+                    subtitle = stringResource(R.string.browse_all_subtitle),
+                    checked = state.settings.tiltBrowseAll,
+                    onCheckedChange = viewModel::setTiltBrowseAll,
                 )
             }
         }

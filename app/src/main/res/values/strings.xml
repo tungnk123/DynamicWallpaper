@@ -20,6 +20,8 @@
     <string name="tilt_subtitle">Tilt right for the next image, left for the previous one</string>
     <string name="time_title">Change by time of day</string>
     <string name="time_subtitle">Switch images to match morning, noon, afternoon and evening</string>
+    <string name="browse_all_title">Tilt browses all images</string>
+    <string name="browse_all_subtitle">With time of day on, tilt still flips through every image instead of just the current time</string>
 
     <string name="swipe_title">Swipe effect</string>
     <string name="swipe_subtitle">Let the image drift as you swipe between home screens</string>

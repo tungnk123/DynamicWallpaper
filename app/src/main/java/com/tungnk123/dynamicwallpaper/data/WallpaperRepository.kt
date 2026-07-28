@@ -44,8 +44,12 @@ class WallpaperRepository private constructor(context: Context) {
      */
     private val indexState = MutableStateFlow(0)
 
+    // Latest flags tracked synchronously for the time-boundary jump logic.
+    @Volatile private var browseAll = false
+
     init {
         scope.launch { indexState.value = prefs.currentIndex.first() }
+        scope.launch { prefs.tiltBrowseAll.collect { browseAll = it } }
     }
 
     val settings: Flow<WallpaperSettings> = prefs.settings
@@ -54,32 +58,40 @@ class WallpaperRepository private constructor(context: Context) {
     fun bucketImages(bucket: TimeOfDay): Flow<List<File>> =
         prefs.images(bucket).map { paths -> paths.map(::File) }
 
+    /** Every bucket's images, hot, so the time-boundary jump can look up files synchronously. */
+    private val bucketLists: StateFlow<Map<TimeOfDay, List<File>>> = combine(
+        prefs.images(TimeOfDay.MORNING),
+        prefs.images(TimeOfDay.NOON),
+        prefs.images(TimeOfDay.AFTERNOON),
+        prefs.images(TimeOfDay.EVENING),
+    ) { morning, noon, afternoon, evening ->
+        mapOf(
+            TimeOfDay.MORNING to morning.map(::File),
+            TimeOfDay.NOON to noon.map(::File),
+            TimeOfDay.AFTERNOON to afternoon.map(::File),
+            TimeOfDay.EVENING to evening.map(::File),
+        )
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    private fun unionImages(lists: Map<TimeOfDay, List<File>>): List<File> =
+        lists.values.flatten().distinct()
+
     /**
-     * Images to cycle through right now: the current bucket's list when time-based mode
-     * is on, otherwise the union of every bucket ("cycle all my wallpapers"). Kept hot as
-     * a StateFlow so its `.value` is available synchronously to the tilt handlers.
+     * Images to cycle through right now:
+     *  - time-based off, or "browse all" on → the union of every bucket;
+     *  - time-based on → the current bucket, falling back to the union if that bucket is empty.
+     * Kept hot as a StateFlow so its `.value` is available synchronously to the tilt handlers.
      */
     val activeImages: StateFlow<List<File>> = combine(
         prefs.timeBasedEnabled,
+        prefs.tiltBrowseAll,
         currentBucket,
-        prefs.images(TimeOfDay.MORNING),
-        prefs.images(TimeOfDay.NOON),
-        combine(
-            prefs.images(TimeOfDay.AFTERNOON),
-            prefs.images(TimeOfDay.EVENING),
-        ) { afternoon, evening -> afternoon to evening },
-    ) { timeBased, bucket, morning, noon, (afternoon, evening) ->
-        val paths = if (timeBased) {
-            when (bucket) {
-                TimeOfDay.MORNING -> morning
-                TimeOfDay.NOON -> noon
-                TimeOfDay.AFTERNOON -> afternoon
-                TimeOfDay.EVENING -> evening
-            }
-        } else {
-            (morning + noon + afternoon + evening).distinct()
+        bucketLists,
+    ) { timeBased, browseAllImages, bucket, lists ->
+        when {
+            !timeBased || browseAllImages -> unionImages(lists)
+            else -> lists[bucket].orEmpty().ifEmpty { unionImages(lists) }
         }
-        paths.map(::File)
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** The image to draw: active list indexed by the in-memory, wrap-safe position. */
@@ -109,20 +121,41 @@ class WallpaperRepository private constructor(context: Context) {
         return listOf(images[(i + 1).mod(images.size)], images[(i - 1).mod(images.size)])
     }
 
-    /** Time-boundary handler — adopt the new bucket and restart at its first image. */
+    /** Time-boundary handler — adopt the new bucket and jump to its first image. */
     fun onTimeBoundary() {
-        currentBucket.value = TimeOfDay.now()
-        indexState.value = 0
-        scope.launch { prefs.setCurrentIndex(0) }
+        val now = TimeOfDay.now()
+        currentBucket.value = now
+        jumpToBucket(now)
     }
 
-    /** Re-sync the current bucket to the wall clock (e.g. when the wallpaper reappears). */
+    /** Re-sync to the wall clock when the wallpaper reappears; jump only if the bucket changed. */
     fun syncBucketToNow() {
-        currentBucket.value = TimeOfDay.now()
+        val now = TimeOfDay.now()
+        if (currentBucket.value != now) {
+            currentBucket.value = now
+            jumpToBucket(now)
+        }
+    }
+
+    /**
+     * Point the index at the new bucket's first image. In "browse all" mode that means
+     * finding that image inside the union list; otherwise the active list is already the
+     * bucket, so index 0 is its first image.
+     */
+    private fun jumpToBucket(bucket: TimeOfDay) {
+        val target = if (browseAll) {
+            val first = bucketLists.value[bucket]?.firstOrNull() ?: return
+            activeImages.value.indexOf(first).takeIf { it >= 0 } ?: return
+        } else {
+            0
+        }
+        indexState.value = target
+        scope.launch { prefs.setCurrentIndex(target) }
     }
 
     suspend fun setTiltEnabled(v: Boolean) = prefs.setTiltEnabled(v)
     suspend fun setTimeBasedEnabled(v: Boolean) = prefs.setTimeBasedEnabled(v)
+    suspend fun setTiltBrowseAll(v: Boolean) = prefs.setTiltBrowseAll(v)
     suspend fun setSwipeEnabled(v: Boolean) = prefs.setSwipeEnabled(v)
     suspend fun setSwipeIntensity(v: Int) = prefs.setSwipeIntensity(v)
     suspend fun setTiltParallaxEnabled(v: Boolean) = prefs.setTiltParallaxEnabled(v)

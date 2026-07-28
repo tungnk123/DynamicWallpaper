@@ -42,6 +42,7 @@ class WallpaperPreferences(context: Context) {
 
     /** Kept separate for the repository's active-list combine. */
     val timeBasedEnabled = boolFlow(TIME_BASED_ENABLED, true)
+    val tiltBrowseAll = boolFlow(TILT_BROWSE_ALL, false)
 
     /** All gesture + motion settings, read in a single pass over the store. */
     val settings: Flow<WallpaperSettings> = store.data.map { p ->
@@ -49,6 +50,7 @@ class WallpaperPreferences(context: Context) {
         WallpaperSettings(
             tiltToChangeEnabled = p[TILT_ENABLED] ?: d.tiltToChangeEnabled,
             timeBasedEnabled = p[TIME_BASED_ENABLED] ?: d.timeBasedEnabled,
+            tiltBrowseAll = p[TILT_BROWSE_ALL] ?: d.tiltBrowseAll,
             swipeEnabled = p[SWIPE_ENABLED] ?: d.swipeEnabled,
             swipeIntensity = p[SWIPE_INTENSITY] ?: d.swipeIntensity,
             tiltParallaxEnabled = p[TILT_PARALLAX_ENABLED] ?: d.tiltParallaxEnabled,
@@ -74,6 +76,7 @@ class WallpaperPreferences(context: Context) {
 
     suspend fun setTiltEnabled(v: Boolean) = setBool(TILT_ENABLED, v)
     suspend fun setTimeBasedEnabled(v: Boolean) = setBool(TIME_BASED_ENABLED, v)
+    suspend fun setTiltBrowseAll(v: Boolean) = setBool(TILT_BROWSE_ALL, v)
     suspend fun setSwipeEnabled(v: Boolean) = setBool(SWIPE_ENABLED, v)
     suspend fun setSwipeIntensity(v: Int) = setInt(SWIPE_INTENSITY, v, 1, 5)
     suspend fun setTiltParallaxEnabled(v: Boolean) = setBool(TILT_PARALLAX_ENABLED, v)
@@ -116,6 +119,7 @@ class WallpaperPreferences(context: Context) {
 
         private val TILT_ENABLED = booleanPreferencesKey("tilt_enabled")
         private val TIME_BASED_ENABLED = booleanPreferencesKey("time_based_enabled")
+        private val TILT_BROWSE_ALL = booleanPreferencesKey("tilt_browse_all")
         private val SWIPE_ENABLED = booleanPreferencesKey("swipe_enabled")
         private val SWIPE_INTENSITY = intPreferencesKey("swipe_intensity")
         private val TILT_PARALLAX_ENABLED = booleanPreferencesKey("tilt_parallax_enabled")
